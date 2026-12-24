@@ -14,8 +14,7 @@ const userSchema = new mongoose.Schema(
     },
     age: { type: Number, required: [true, 'Věk je povinný'], min: 1, max: 130 },
     image: {
-      type: String,
-      default: 'https://placeholder.com',
+      type: String
     },
     password: { type: String, required: [true, 'Heslo je povinné'], minlength: 6 },
   },

@@ -6,7 +6,6 @@ import { uploadImage, cloudinaryConfig } from '../config/cloudinary.js';
 import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
-
 // Inicializace Cloudinary konfigurace v routách
 cloudinaryConfig();
 
@@ -15,12 +14,12 @@ const sendTokenCookie = (res, userId) => {
     expiresIn: '7d',
   });
 
+  // server/routes/userRoutes.js
   const isProd = process.env.NODE_ENV === 'production';
-
   res.cookie('jwt', token, {
     httpOnly: true,
-    secure: isProd, // Na Railway (HTTPS) musí být true
-    sameSite: isProd ? 'none' : 'lax', // 'none' povolí přenos cookie mezi Vercel a Railway
+    secure: isProd,
+    sameSite: isProd ? 'lax' : 'lax', // 'lax' works cleanly when proxied via vercel.json
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 };

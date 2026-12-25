@@ -17,37 +17,19 @@ connectDB();
 
 const app = express();
 
-const allowedOrigins = [
-  process.env.CLIENT_URL,
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-].filter(Boolean);
+// Načte URL z Renderu nebo použije localhost pro vývoj
+const rawFrontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
 
-const corsOptions = {
-  origin: (origin, callback) => {
-    // Povolí požadavky bez originu (např. Postman, mobilní aplikace, server-to-server)
-    // nebo požadavky z povolených domén
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error(`CORS policy: Přístup z originu ${origin} není povolen.`));
-    }
-  },
-  credentials: true, // Klíčové pro příjem a odesílání HTTP-only cookies
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: [
-    'Origin',
-    'X-Requested-With',
-    'Content-Type',
-    'Accept',
-    'Authorization',
-  ],
-  exposedHeaders: ['Set-Cookie'],
-  maxAge: 86400, // Cache pro preflight (OPTIONS) požadavky na 24 hodin (v sekundách)
-  optionsSuccessStatus: 204,
-};
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
+// Zajistí, že adresa začíná na https:// a NEMÁ lomítko na konci
+const allowedOrigin = rawFrontendUrl.startsWith('http')
+  ? rawFrontendUrl.replace(/\/$/, '')
+  : `https://${rawFrontendUrl.replace(/\/$/, '')}`;
+
+
+app.use(cors({
+  origin: allowedOrigin,
+  credentials: true // Nutné, pokud používáte cookies nebo autorizační hlavičky pro /me
+}));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

@@ -17,8 +17,8 @@ const sendTokenCookie = (res, userId) => {
 
   res.cookie('jwt', token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: true,       // Povinné na HTTPS (Render)
+    sameSite: 'none',    // Povinné, pokud jsou frontend a backend na různých .onrender.com adresách
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 };

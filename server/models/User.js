@@ -3,25 +3,19 @@ import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema(
   {
-    name: { type: String, required: [true, 'Jméno je povinné'], trim: true },
-    surname: { type: String, required: [true, 'Příjmení je povinné'], trim: true },
-    email: {
-      type: String,
-      required: [true, 'E-mail je povinný'],
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
-    age: { type: Number, required: [true, 'Věk je povinný'], min: 1, max: 130 },
+    name: { type: String, required: true },
+    surname: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    age: { type: Number, required: true },
     image: {
-      type: String
+      type: String,
+      default: 'https://placeholder.com',
     },
-    password: { type: String, required: [true, 'Heslo je povinné'], minlength: 6 },
+    password: { type: String, required: true },
   },
   { timestamps: true }
 );
 
-// OPRAVA: U async funkce v Mongoose nepoužívat `next`!
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);

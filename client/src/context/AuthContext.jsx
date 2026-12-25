@@ -4,7 +4,7 @@ import axios from 'axios';
 const AuthContext = createContext();
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api/users',
+  baseURL: import.meta.env.VITE_API_URL || '/api/users',
   withCredentials: true,
 });
 

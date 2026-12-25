@@ -11,7 +11,7 @@ const Register = () => {
     age: '',
     password: '',
   });
-  const [image, setImage] = useState(null);
+  const [file, setFile] = useState(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -29,8 +29,8 @@ const Register = () => {
 
     try {
       let imageUrl = '';
-      if (image) {
-        imageUrl = await uploadImage(image);
+      if (file) {
+        imageUrl = await uploadImage(file);
       }
       await register({ ...formData, image: imageUrl });
       navigate('/dashboard');
@@ -64,8 +64,8 @@ const Register = () => {
 
         <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', cursor: 'pointer', color: '#475569' }}>
           <FaCloudUploadAlt size={20} color="#3b82f6" />
-          <span>{image ? image.name : 'Vybrat profilový obrázek'}</span>
-          <input type="file" name="image" accept="image/*" onChange={(e) => setImage(e.target.files[0])} style={{ display: 'none' }} />
+          <span>{file ? file.name : 'Vybrat profilový obrázek'}</span>
+          <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0])} style={{ display: 'none' }} />
         </label>
 
         <button

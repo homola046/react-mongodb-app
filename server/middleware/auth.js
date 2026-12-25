@@ -5,7 +5,7 @@ export const protect = async (req, res, next) => {
   const token = req.cookies.jwt;
 
   if (!token) {
-    return res.status(401).json({ message: 'Nejste přihlášeni (chybí token)' });
+    return res.status(401).json({ message: 'Nejste přihlášeni' });
   }
 
   try {

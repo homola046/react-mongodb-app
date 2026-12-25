@@ -2,10 +2,13 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import upload from '../middleware/multer.js';
-import { uploadImage } from '../config/cloudinary.js';
+import { uploadImage, cloudinaryConfig } from '../config/cloudinary.js';
 import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// Inicializace Cloudinary konfigurace v routách
+cloudinaryConfig();
 
 const sendTokenCookie = (res, userId) => {
   const token = jwt.sign({ userId }, process.env.JWT_SECRET, {
@@ -40,7 +43,7 @@ router.post('/register', async (req, res) => {
 
     const userExists = await User.findOne({ email });
     if (userExists) {
-      return res.status(400).json({ message: 'Uživatel s tímto e-mailem již existuje' });
+      return res.status(400).json({ message: 'E-mail je již registrován' });
     }
 
     const user = await User.create({
@@ -97,7 +100,7 @@ router.post('/logout', (req, res) => {
     httpOnly: true,
     expires: new Date(0),
   });
-  res.status(200).json({ message: 'Úspěšně odhlášeno' });
+  res.status(200).json({ message: 'Odhlášeno' });
 });
 
 // GET /api/users/me

@@ -13,7 +13,6 @@ const Dashboard = () => {
 
   return (
     <div>
-      {/* Karta aktuálního uživatele */}
       <div
         style={{
           background: '#fff',
@@ -40,7 +39,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Seznam všech uživatelů */}
       <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0f172a' }}>
         <FaUsers color="#3b82f6" /> Všichni registrovaní uživatelé ({users.length})
       </h3>

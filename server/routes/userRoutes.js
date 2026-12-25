@@ -71,7 +71,11 @@ router.post('/upload', upload.single('image'), async (req, res) => {
           { new: true }
         );
         if (updatedUser) {
-          return res.status(200).json({ imageUrl, user: updatedUser });
+          return res.status(200).json({ 
+            messsage: 'Image upload...',
+            imageUrl, 
+            user: updatedUser 
+          });
         }
       } catch (_) {}
     }
@@ -112,7 +116,7 @@ router.post('/register', upload.single('image'), async (req, res) => {
       surname,
       email,
       age: Number(age),
-      image: finalImageUrl || undefined,
+      image: finalImageUrl,
       password: hashedPassword,
     });
 

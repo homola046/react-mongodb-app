@@ -19,10 +19,10 @@ export default function UserDetail() {
 
   return (
     <div>
-      {profile.avatar && (
-        <img src={`${apiUrl}${profile.avatar}`} alt={profile.name} style={{ width: 96, height: 96, borderRadius: '50%', objectFit: 'cover' }} />
+      {profile.imageimage && (
+        <img src={`${apiUrl}${profile.image}`} alt={profile.name} style={{ width: 96, height: 96, borderRadius: '50%', objectFit: 'cover' }} />
       )}
-      <h2>{profile.name} {profile.surname}</h2>
+      <h1 style={{ margin: '16px 0' }}>{profile.name} {profile.surname}</h1>
       <p>E-mail: {profile.email}</p>
       <p>Věk: {profile.age}</p>
     </div>

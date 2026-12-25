@@ -1,0 +1,42 @@
+.product-card {
+
+}
+
+
+.product-card-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.product-card-card {
+    max-width: 317px;
+    padding: 10px;
+    border: 1px solid #999;
+    border-radius: 15px;
+}
+
+.product-card-content {
+
+}
+
+.product-card-name {
+
+}
+
+.product-card-image {
+
+}
+
+.img-product {
+    width: 290px;
+    border: 1px solid #b45309;
+}
+
+.btn-add-to-cart {
+    padding: 2px 5px;
+}
+
+.btn-add-to-cart.active {
+    color: green;
+}   

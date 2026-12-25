@@ -66,7 +66,7 @@ app.use(async (req, res, next) => {
 
 app.use('/api/users', userRoutes);
 
-app.get('/api/health', (req, res) => {
+app.get('/api', (req, res) => {
   res.status(200).json({ status: 'OK', env: process.env.NODE_ENV });
 });
 

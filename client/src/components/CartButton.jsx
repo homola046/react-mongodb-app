@@ -1,39 +1,21 @@
-import { FaShoppingCart } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+
+import { FaShoppingBag, FaSignOutAlt } from 'react-icons/fa';
+
+import '../styles/CartButton.css'
 
 export default function CartButton() {
-  const { cartItems, setCartOpen } = useAuth();
-  const totalCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
-
+  const { totalItems } = useCart();
   return (
-    <button
-      onClick={() => setCartOpen(true)}
-      style={{
-        position: 'relative',
-        background: '#1e293b',
-        color: '#f8fafc',
-        border: '1px solid #334155',
-        borderRadius: '8px',
-        padding: '8px 12px',
-        cursor: 'pointer',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '6px',
-      }}
-    >
-      <FaShoppingCart size={18} color="#38bdf8" />
-      <span
-        style={{
-          background: '#38bdf8',
-          color: '#0f172a',
-          borderRadius: '999px',
-          padding: '1px 7px',
-          fontSize: '0.75rem',
-          fontWeight: '700',
-        }}
-      >
-        {totalCount}
-      </span>
-    </button>
+    <Link to="/cart" className="cart-button" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#b45309', margin: '0 0px 0 15px' }}>
+      <div style={{ display: 'flex', alignItems:'center' }}>
+        <span><FaShoppingBag /> Cart</span>
+        <div className='cart-button-count'>
+          {totalItems}
+        </div>
+      </div>
+    </Link>
   );
 }

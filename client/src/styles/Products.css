@@ -1,0 +1,18 @@
+.products-container {
+    width: 100%;
+}   
+
+.btn-product-card-toggle {
+    background: transparent;
+    border: none;
+}
+
+.product-card-menu {
+    margin: 5px auto
+}
+
+.product-items {
+}
+
+.products-filtered-card {
+}

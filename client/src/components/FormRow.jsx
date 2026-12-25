@@ -1,37 +1,20 @@
 import React, { useState } from 'react'
 
+import '../styles/FormRow.css'
+
 const FormRow = ({ children, label, name, icon, type, value, onChange, onFocus, placeholder, min, max, style }) => {
 
   return (
-    <div style={{
-      padding: '5px 0 2px 0'
-    }}>
-      <label htmlFor={name} style={{ fontWeight: 500, fontSize: "0.9rem" }}>
+    <div className='form-row'>
+      <label htmlFor={name}>
         {label}
       </label>
-      <div 
-        style={{
-          position: 'relative',
-          display: 'flex',
-          alignItems:' center'
-        }}
-      >
-        <div style={{
-            background: '#2d63ec',
-            color: '#fff',
-            height: '40px',
-            width: '45px',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            border: 'none',
-            borderRight: '1px dashed #fff',
-          }}
-        >
+      <div className='form-row-group'>
+        <div className='form-row-icon'>
           {icon}
         </div>
         <input
-          className='form-row'
+          className='form-row-input'
           name={name}
           type={type}
           value={value}
@@ -42,8 +25,8 @@ const FormRow = ({ children, label, name, icon, type, value, onChange, onFocus, 
           onFocus={onFocus}
           style={style}
         />
-        {children}
       </div>
+      {children}
     </div>
   )
 }

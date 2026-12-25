@@ -1,4 +1,7 @@
 import { createContext, useState, useEffect, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import toast from "react-hot-toast";
 
 const AuthContext = createContext();
 
@@ -8,9 +11,14 @@ const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/user
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+
+  const [loading, setLoading] = useState(false);
+  const [loadButton, setLoadButton] = useState(false);
+
   const [alert, setAlert] = useState(null);
   const [error, setError] = useState(null);
+
+  const navigate = useNavigate();
 
   const clearMessages = () => {
     setAlert(null);
@@ -20,7 +28,6 @@ export const AuthProvider = ({ children }) => {
   // getcurrentuser
   const getcurrentuser = async () => {
     try {
-      setLoading(true);
       const res = await fetch(`${API_URL}/me`, {
         method: 'GET',
         credentials: 'include',
@@ -30,16 +37,13 @@ export const AuthProvider = ({ children }) => {
       setUser(data);
     } catch (err) {
       setUser(null);
-    } finally {
-      setLoading(false);
     }
-  };
+  }; 
 
   // fetchallusers
   const fetchallusers = async () => {
     try {
       clearMessages();
-      setLoading(true);
       const res = await fetch(`${API_URL}/`, {
         method: 'GET',
         credentials: 'include',
@@ -49,8 +53,6 @@ export const AuthProvider = ({ children }) => {
       setUsers(data);
     } catch (err) {
       setError(err.message);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -58,7 +60,6 @@ export const AuthProvider = ({ children }) => {
   const uploadAvatar = async (file) => {
     try {
       clearMessages();
-      setLoading(true);
 
       const formData = new FormData();
       formData.append('image', file);
@@ -83,16 +84,15 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       setError(err.message);
       return null;
-    } finally {
-      setLoading(false);
     }
   };
 
   // register
   const register = async (payload) => {
+    setLoading(true);
+    setLoadButton(true);
     try {
       clearMessages();
-      setLoading(true);
 
       const isFormData = payload instanceof FormData;
       const res = await fetch(`${API_URL}/register`, {
@@ -113,14 +113,16 @@ export const AuthProvider = ({ children }) => {
       return false;
     } finally {
       setLoading(false);
+      setLoadButton(false);
     }
   };
 
   // login
   const login = async (email, password) => {
+    setLoading(true);
+    setLoadButton(true);
     try {
       clearMessages();
-      setLoading(true);
 
       const res = await fetch(`${API_URL}/login`, {
         method: 'POST',
@@ -140,14 +142,16 @@ export const AuthProvider = ({ children }) => {
       return false;
     } finally {
       setLoading(false);
+      setLoadButton(false);
     }
   };
 
   // logout
   const logout = async () => {
+    setLoadButton(true);
+
     try {
       clearMessages();
-      setLoading(true);
 
       const res = await fetch(`${API_URL}/logout`, {
         method: 'POST',
@@ -162,7 +166,9 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      setLoadButton(false);
+      navigate('/login');
+      toast.success('Logout is successfull!')
     }
   };
 

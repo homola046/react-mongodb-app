@@ -1,0 +1,14 @@
+.cart-button {
+    width: 110px;
+}
+
+.cart-button-count {
+    background: #b45309;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 27px;
+    margin-left: 4px;
+}

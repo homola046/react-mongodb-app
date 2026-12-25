@@ -1,0 +1,85 @@
+.navbar {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-links {
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.navbar-links a {
+    margin: 0 15px
+}
+
+.navbar-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+}
+
+.navbar-link {
+    color: #57534e;
+    text-decoration: none;
+    font-size: 13px;
+    margin: 8px 0;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.navbar-link:hover {
+    text-decoration: underline;
+}
+
+.navbar-link.active {
+    color: brown;
+}
+
+.navbar-user {
+    display: flex;
+}
+
+.navbar-cart {
+    display: flex;
+}
+
+.navbar-auth {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.auth-link-login {
+    color: #b45309;
+    text-decoration: underline;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: .25s all;
+}
+
+.auth-link-login:hover {
+    color: #111;
+}
+
+.auth-link-register {
+    background: #18181b;
+    color: #faf9f6;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: .25s all;
+}
+
+.auth-link-register:hover {
+    background: #b45309;
+    color: #fff;
+
+}

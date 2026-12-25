@@ -1,46 +1,60 @@
-import { useState } from 'react';
-import { elegantStyles } from '../styles/elegantTheme';
+import React, { useState } from 'react';
+import { useCart } from '../context/CartContext';
+
+import Wrapper from '../layout/Wrapper';
+import { CartItem } from '../components/CartItem';
+
+import '../styles/Cart.css'
 
 export default function Cart() {
-  const [items, setItems] = useState([
-    { id: 1, name: 'Annual Atelier Private Membership', price: 240 },
-    { id: 2, name: 'Archival Print Monograph Edition', price: 95 },
-  ]);
-
-  const total = items.reduce((sum, item) => sum + item.price, 0);
+  const { items, updateQuantity, removeItem, clearCart, totalItems, totalPrice } = useCart();
 
   return (
-    <div style={elegantStyles.card}>
-      <h2 style={{ ...elegantStyles.serifHeading, marginTop: 0, fontSize: '24px' }}>Curated Shopping Bag</h2>
-      {items.length === 0 ? (
-        <p style={{ color: '#78716c', fontSize: '14px' }}>Your shopping bag is currently empty.</p>
-      ) : (
-        <>
-          {items.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '16px 0',
-                borderBottom: '1px solid #f5f5f4',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: '15px', fontWeight: '500' }}>{item.name}</div>
-                <div style={{ fontSize: '13px', color: '#b45309', marginTop: '4px' }}>${item.price} USD</div>
-              </div>
-              <button onClick={() => setItems(items.filter((i) => i.id !== item.id))} style={elegantStyles.btnSubtleDanger}>
-                Remove
-              </button>
-            </div>
-          ))}
-          <div style={{ marginTop: '22px', textAlign: 'right', fontSize: '18px', ...elegantStyles.serifHeading }}>
-            Total: <span style={{ color: '#b45309' }}>${total} USD</span>
+    <Wrapper>
+      <div className='cart'>
+        <h1 style={{ margin: '16px 0' }}>Curated Shopping Bag</h1>
+        {items.length === 0 ? (
+          <div className='cart-empty'>
+            <p style={{ color: '#78716c', fontSize: '14px' }}>Your shopping bag is currently empty.</p>
+            <p>Add some products to get started...</p>
           </div>
-        </>
-      )}
-    </div>
+        ) : (
+          <div className='cart-items'>
+            {items.map((item) => (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '5px 0',
+                  borderBottom: '1px solid #f5f5f4',
+                }}
+              >
+                <CartItem key={item.id} item={item} />
+              </div>
+            ))}
+            {items.length > 0 && (
+              <>
+                <div className="cart-footer">
+                  <span className="cart-footer-total-items">Total items: </span>
+                  <span className="cart-footer-total">
+                    {totalItems}
+                  </span>
+                </div>
+                <div className="cart-footer">
+                  <span className="cart-footer-total-price">Price: $</span>
+                  <span className="cart-footer-price">
+                    {totalPrice.toFixed(2)}
+                  </span>
+                </div>
+              </>
+            )}
+            <button onClick={() => navigate('/products')} className="btn btn-checkout">
+              Back To Products
+            </button>
+          </div>
+        )}
+      </div>
+    </Wrapper>
   );
 }

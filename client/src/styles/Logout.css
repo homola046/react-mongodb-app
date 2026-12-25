@@ -1,0 +1,20 @@
+.btn-logout {
+    background: transparent;
+    color: #991b1b;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    border: none;
+    font-size: 13px;
+    text-align: left;
+    margin-top: 20px;
+    margin-left: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.btn-logout:hover {
+    text-decoration: underline;
+}

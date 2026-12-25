@@ -1,0 +1,44 @@
+.account-menu {
+    position: relative;
+}
+
+.account-menu-container {
+    display: block;
+}
+
+.account-menu-name {
+    text-transform: lowercase;
+}
+
+.menu-link {
+    color: #111;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    text-decoration: none;
+    font-weight: 400;
+    font-size: 14px;
+    padding: 6px 10px;
+}
+
+.menu-link:hover {
+    color: #b45309;
+    text-decoration: underline;
+}
+
+.menu-link.active {
+    color: #b45309;
+}
+
+.btn-account-menu {
+    background: #18181b;
+    color: #faf9f6;
+    border: 1px solid #18181b;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: lowercase;
+}

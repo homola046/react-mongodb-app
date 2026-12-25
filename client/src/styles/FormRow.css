@@ -1,0 +1,48 @@
+.form-row {
+
+}
+
+.form-row label {
+    color: #57534e;
+    display: block;
+    font-size: 13px;
+    padding: 8px 0 4px 0;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+.form-row-group {
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.form-row-icon {
+    background: transparent;
+    color: #b45309;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px dashed #b45309;
+}
+
+.form-row-input {
+    background: #f9f9f9;
+    color: #18181b;
+    width: 100%;
+    height: 35px;
+    padding: 6px;
+    font-size: 13px;
+    border: 1px solid #d6d3d1;
+    border-left: none;
+    border-radius: 0px;
+    transition: border-color 0.2s ease;
+}
+
+.form-row-input:focus {
+    background: #eee;
+    outline: none;
+}

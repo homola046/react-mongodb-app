@@ -1,0 +1,37 @@
+.auth-container {
+    width: 70%;
+    min-width: 310px;
+    margin: 0 auto;
+    padding: 15px 25px;
+    border: 1px dashed #999;
+}
+
+.auth-container-header {
+
+}
+
+.auth-container-header h2 {
+    font-weight: 400;
+    letter-spacing: 0.4px;
+    color: #18181b;
+}
+
+.auth-membership {
+    background: #f5f5f4;
+    display: inline-block;
+    border: 1px solid #e7e5e4;
+    color: #78716c;
+    padding: 4px 12px;
+    border-radius: 50%;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.auth-form {
+
+}
+
+.auth-container-footer {
+    margin-top: 20px;
+}

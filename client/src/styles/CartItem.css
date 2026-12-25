@@ -1,0 +1,42 @@
+.cart-item {
+    padding: 10px;
+}
+
+.cart-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.btn-remove-item {
+    color: brown;
+    margin-left: 15px;
+}
+
+.cart-item-image {
+    width: 100px;
+    border: 1px solid #b45309;
+}
+
+.btn-remove-item {
+    background: transparent;
+    border: none;
+}
+
+.cart-item-container {
+    margin: 10px 15px;
+}
+
+.cart-item-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-quantity {
+    background: #b45309;
+    color: #fff;
+    font-size: 10px;
+    padding: 5px;
+    border: none;
+}

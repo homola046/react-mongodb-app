@@ -17,12 +17,12 @@ export default function Users() {
 
   return (
     <div>
-      <h2>Uživatelé</h2>
+      <h1 style={{ margin: '16px 0' }}>Users</h1>
       <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 12 }}>
         {users.map((u) => (
           <li key={u._id} style={{ display: 'flex', alignItems: 'center', gap: 12, border: '1px solid #ddd', padding: 10 }}>
-            {u.avatar && (
-              <img src={`${apiUrl}${u.avatar}`} alt={u.name} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }} />
+            {u.image && (
+              <img src={`${apiUrl}${u.image}`} alt={u.name} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }} />
             )}
             <div>
               <Link to={`/users/${u._id}`}>

@@ -1,0 +1,31 @@
+.landing {
+    display: flex;
+    flex-direction: column;
+    gap: 20px
+    ;
+    text-align: center;
+}
+
+.landing-user {
+}
+
+.landing-user-links a {
+    margin: 0 10px;
+    text-decoration: underline;
+}
+
+.landing-user-links a:hover {
+    color: brown;
+}
+
+.landing-cards {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;    
+}
+
+.landing-card {
+    padding: 10px;
+    border: 1px solid #999;
+    border-radius: 15px;
+}

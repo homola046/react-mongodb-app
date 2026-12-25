@@ -1,117 +1,81 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { FaUsers } from 'react-icons/fa';
 
-export default function Dashboard() {
-  const { token, user, allUsers, getCurrentUser, fetchallusers } = useAuth();
-  const navigate = useNavigate();
+const Dashboard = () => {
+  const { user, users, fetchAllUsers } = useAuth();
 
   useEffect(() => {
-    if (!token) {
-      navigate('/login');
-      return;
-    }
-    getCurrentUser();
-    fetchallusers();
-  }, [token, navigate, getCurrentUser, fetchallusers]);
+    fetchAllUsers();
+  }, []);
 
-  if (!user) {
-    return <p style={{ textAlign: 'center', marginTop: '40px' }}>Načítám profil...</p>;
-  }
+  if (!user) return <p>Načítání profilu...</p>;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-      {/* Sekce 1: Detail přihlášeného uživatele */}
-      <section
+    <div>
+      {/* Karta aktuálního uživatele */}
+      <div
         style={{
-          backgroundColor: '#ffffff',
+          background: '#fff',
           padding: '24px',
-          borderRadius: '16px',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
+          borderRadius: '10px',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '20px',
+          marginBottom: '32px',
         }}
       >
-        <h2 style={{ marginTop: 0, borderBottom: '1px solid #e2e8f0', paddingBottom: '12px' }}>
-          Můj profil (Detail uživatele)
-        </h2>
+        <img
+          src={user.image}
+          alt={user.name}
+          style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', border: '3px solid #3b82f6' }}
+        />
+        <div>
+          <h2 style={{ margin: '0 0 6px 0', color: '#0f172a' }}>
+            {user.name} {user.surname}
+          </h2>
+          <p style={{ margin: '0 0 4px 0', color: '#475569' }}>E-mail: {user.email}</p>
+          <p style={{ margin: 0, color: '#475569' }}>Věk: {user.age} let</p>
+        </div>
+      </div>
 
-        <div style={{ display: 'flex', gap: '24px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <img
-            src={user.image}
-            alt={`${user.name} ${user.surname}`}
+      {/* Seznam všech uživatelů */}
+      <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0f172a' }}>
+        <FaUsers color="#3b82f6" /> Všichni registrovaní uživatelé ({users.length})
+      </h3>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '16px' }}>
+        {users.map((u) => (
+          <div
+            key={u._id}
             style={{
-              width: '120px',
-              height: '120px',
-              borderRadius: '50%',
-              objectFit: 'cover',
-              border: '3px solid #0284c7',
+              background: '#fff',
+              padding: '16px',
+              borderRadius: '8px',
+              boxShadow: '0 2px 6px rgba(0,0,0,0.05)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
             }}
-          />
-
-          <div style={{ display: 'grid', gap: '8px', fontSize: '0.95rem', wordBreak: 'break-all' }}>
+          >
+            <img
+              src={u.image}
+              alt={u.name}
+              style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover' }}
+            />
             <div>
-              <strong>Jméno (name):</strong> {user.name}
-            </div>
-            <div>
-              <strong>Příjmení (surname):</strong> {user.surname}
-            </div>
-            <div>
-              <strong>E-mail (email):</strong> {user.email}
-            </div>
-            <div>
-              <strong>Věk (age):</strong> {user.age} let
-            </div>
-            <div>
-              <strong>Obrázek URL (image):</strong>{' '}
-              <a href={user.image} target="_blank" rel="noreferrer">
-                {user.image}
-              </a>
-            </div>
-            <div>
-              <strong>Heslo v DB (password hash):</strong>{' '}
-              <code style={{ backgroundColor: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>
-                {user.password}
-              </code>
+              <div style={{ fontWeight: 'bold', color: '#0f172a' }}>
+                {u.name} {u.surname}
+              </div>
+              <div style={{ fontSize: '13px', color: '#64748b' }}>{u.email}</div>
+              <div style={{ fontSize: '13px', color: '#64748b' }}>Věk: {u.age}</div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Sekce 2: Všichni registrovaní uživatelé */}
-      <section
-        style={{
-          backgroundColor: '#ffffff',
-          padding: '24px',
-          borderRadius: '16px',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
-        }}
-      >
-        <h2 style={{ marginTop: 0, borderBottom: '1px solid #e2e8f0', paddingBottom: '12px' }}>
-          Všichni registrovaní uživatelé ({allUsers.length})
-        </h2>
-
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead>
-              <tr style={{ backgroundColor: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                <th style={{ padding: '12px' }}>Jméno</th>
-                <th style={{ padding: '12px' }}>Příjmení</th>
-                <th style={{ padding: '12px' }}>E-mail</th>
-                <th style={{ padding: '12px' }}>Věk</th>
-              </tr>
-            </thead>
-            <tbody>
-              {allUsers.map((u) => (
-                <tr key={u._id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '12px' }}>{u.name}</td>
-                  <td style={{ padding: '12px' }}>{u.surname}</td>
-                  <td style={{ padding: '12px' }}>{u.email}</td>
-                  <td style={{ padding: '12px' }}>{u.age}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        ))}
+      </div>
     </div>
   );
-}
+};
+
+export default Dashboard;

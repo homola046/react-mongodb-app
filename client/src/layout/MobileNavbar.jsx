@@ -1,82 +1,71 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { FaBars, FaTimes } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import CartButton from '../components/CartButton';
+import { FaBars, FaTimes } from 'react-icons/fa';
 
-export default function MobileNavbar() {
-  const [open, setOpen] = useState(false);
-  const { token, logout } = useAuth();
-  const navigate = useNavigate();
+const MobileNavbar = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const { user, logout } = useAuth();
 
-  const handleLogout = async () => {
-    setOpen(false);
-    await logout();
-    navigate('/login');
-  };
+  const toggleMenu = () => setIsOpen(!isOpen);
 
-  const mobileLinkStyle = {
-    display: 'block',
-    padding: '12px 0',
-    color: '#f8fafc',
+  const linkStyle = {
+    color: '#fff',
     textDecoration: 'none',
-    borderBottom: '1px solid #1e293b',
-    fontWeight: '500',
+    padding: '12px 0',
+    borderBottom: '1px solid #334155',
+    display: 'block',
   };
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-      <CartButton />
+    <div style={{ position: 'relative' }}>
       <button
-        onClick={() => setOpen((prev) => !prev)}
-        aria-label="Menu"
+        onClick={toggleMenu}
         style={{
-          background: 'none',
-          border: '1px solid #334155',
-          borderRadius: '8px',
-          color: '#f8fafc',
-          padding: '8px 10px',
+          background: 'transparent',
+          border: 'none',
+          color: '#fff',
+          fontSize: '24px',
           cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
         }}
+        aria-label="Menu"
       >
-        {open ? <FaTimes size={20} /> : <FaBars size={20} />}
+        {isOpen ? <FaTimes /> : <FaBars />}
       </button>
 
-      {open && (
+      {isOpen && (
         <div
           style={{
             position: 'absolute',
-            top: '64px',
-            left: 0,
-            right: 0,
-            backgroundColor: '#0f172a',
-            padding: '16px 24px',
-            borderBottom: '1px solid #334155',
-            zIndex: 999,
+            top: '45px',
+            right: '0',
+            width: '220px',
+            background: '#1e293b',
+            padding: '16px',
+            borderRadius: '8px',
+            boxShadow: '0 10px 15px rgba(0,0,0,0.3)',
+            zIndex: 1000,
           }}
         >
-          <Link to="/" onClick={() => setOpen(false)} style={mobileLinkStyle}>
-            Domů
-          </Link>
-
-          {token ? (
+          <Link to="/" style={linkStyle} onClick={toggleMenu}>Domů</Link>
+          {user ? (
             <>
-              <Link to="/dashboard" onClick={() => setOpen(false)} style={mobileLinkStyle}>
+              <Link to="/dashboard" style={linkStyle} onClick={toggleMenu}>
                 Dashboard
               </Link>
               <button
-                onClick={handleLogout}
+                onClick={() => {
+                  logout();
+                  toggleMenu();
+                }}
                 style={{
                   marginTop: '12px',
                   width: '100%',
-                  padding: '10px',
-                  backgroundColor: '#ef4444',
+                  background: '#ef4444',
                   color: '#fff',
                   border: 'none',
+                  padding: '10px',
                   borderRadius: '6px',
-                  fontWeight: '600',
                   cursor: 'pointer',
                 }}
               >
@@ -85,10 +74,8 @@ export default function MobileNavbar() {
             </>
           ) : (
             <>
-              <Link to="/login" onClick={() => setOpen(false)} style={mobileLinkStyle}>
-                Přihlášení
-              </Link>
-              <Link to="/register" onClick={() => setOpen(false)} style={mobileLinkStyle}>
+              <Link to="/login" style={linkStyle} onClick={toggleMenu}>Přihlášení</Link>
+              <Link to="/register" style={{ ...linkStyle, borderBottom: 'none' }} onClick={toggleMenu}>
                 Registrace
               </Link>
             </>
@@ -97,4 +84,6 @@ export default function MobileNavbar() {
       )}
     </div>
   );
-}
+};
+
+export default MobileNavbar;

@@ -1,73 +1,63 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export default function Landing() {
-  const { token } = useAuth();
+const Landing = () => {
+  const { user } = useAuth();
 
   return (
-    <div
-      style={{
-        textAlign: 'center',
-        padding: '60px 20px',
-        backgroundColor: '#ffffff',
-        borderRadius: '16px',
-        boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
-        marginTop: '20px',
-      }}
-    >
-      <h1 style={{ fontSize: '2.25rem', marginBottom: '16px', color: '#0f172a' }}>
-        Správa uživatelů s Cloudinary a MongoDB
+    <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+      <h1 style={{ fontSize: '36px', color: '#0f172a', marginBottom: '16px' }}>
+        Vítejte v MERN + Cloudinary aplikaci
       </h1>
-      <p style={{ fontSize: '1.1rem', color: '#475569', maxWidth: '600px', margin: '0 auto 32px' }}>
-        Zaregistruj se, nahraj svůj profilový obrázek přímo do Cloudinary a prohlédni si přehled všech registrovaných členů.
+      <p style={{ fontSize: '18px', color: '#475569', marginBottom: '32px' }}>
+        Kompletní autentizace pomocí HTTP-only cookies, MongoDB a nahrávání avatarů.
       </p>
-
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
-        {token ? (
+      {user ? (
+        <Link
+          to="/dashboard"
+          style={{
+            background: '#10b981',
+            color: '#fff',
+            padding: '12px 24px',
+            borderRadius: '8px',
+            textDecoration: 'none',
+            fontWeight: 'bold',
+          }}
+        >
+          Přejít do Dashboardu
+        </Link>
+      ) : (
+        <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
           <Link
-            to="/dashboard"
+            to="/register"
             style={{
-              padding: '12px 28px',
-              backgroundColor: '#0284c7',
+              background: '#3b82f6',
               color: '#fff',
-              textDecoration: 'none',
+              padding: '12px 24px',
               borderRadius: '8px',
-              fontWeight: '600',
+              textDecoration: 'none',
+              fontWeight: 'bold',
             }}
           >
-            Přejít na Dashboard
+            Vytvořit účet
           </Link>
-        ) : (
-          <>
-            <Link
-              to="/register"
-              style={{
-                padding: '12px 28px',
-                backgroundColor: '#0284c7',
-                color: '#fff',
-                textDecoration: 'none',
-                borderRadius: '8px',
-                fontWeight: '600',
-              }}
-            >
-              Vytvořit účet
-            </Link>
-            <Link
-              to="/login"
-              style={{
-                padding: '12px 28px',
-                backgroundColor: '#e2e8f0',
-                color: '#0f172a',
-                textDecoration: 'none',
-                borderRadius: '8px',
-                fontWeight: '600',
-              }}
-            >
-              Přihlásit se
-            </Link>
-          </>
-        )}
-      </div>
+          <Link
+            to="/login"
+            style={{
+              background: '#e2e8f0',
+              color: '#0f172a',
+              padding: '12px 24px',
+              borderRadius: '8px',
+              textDecoration: 'none',
+              fontWeight: 'bold',
+            }}
+          >
+            Přihlásit se
+          </Link>
+        </div>
+      )}
     </div>
   );
-}
+};
+
+export default Landing;

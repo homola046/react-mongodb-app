@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import Logo from '../components/Logo';
+import { Link } from 'react-router-dom';
+import { FaRocket } from 'react-icons/fa';
 import Navbar from './Navbar';
 import MobileNavbar from './MobileNavbar';
 
-export default function Header() {
+const Header = () => {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
   useEffect(() => {
@@ -15,18 +16,32 @@ export default function Header() {
   return (
     <header
       style={{
-        position: 'relative',
-        backgroundColor: '#0f172a',
-        padding: '0 24px',
-        height: '64px',
+        background: '#0f172a',
+        color: '#fff',
+        padding: '16px 32px',
         display: 'flex',
-        alignItems: 'center',
         justifyContent: 'space-between',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+        alignItems: 'center',
       }}
     >
-      <Logo />
+      <Link
+        to="/"
+        style={{
+          color: '#fff',
+          textDecoration: 'none',
+          fontSize: '20px',
+          fontWeight: 'bold',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+        }}
+      >
+        <FaRocket color="#3b82f6" /> MERN Auth
+      </Link>
+
       {isMobile ? <MobileNavbar /> : <Navbar />}
     </header>
   );
-}
+};
+
+export default Header;

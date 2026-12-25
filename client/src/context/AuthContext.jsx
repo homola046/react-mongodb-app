@@ -1,161 +1,78 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
 const AuthContext = createContext();
 
-const API_URL = import.meta.env.VITE_API_URL || '/api/users';
+const api = axios.create({
+  baseURL: 'http://localhost:5000/api/users',
+  withCredentials: true,
+});
 
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(() => localStorage.getItem('token') || '');
   const [user, setUser] = useState(null);
-  const [allUsers, setAllUsers] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [alert, setAlert] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Ukázkový stav košíku pro Cart / CartButton
-  const [cartOpen, setCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState([
-    { id: 1, title: 'VIP Členství', price: 299, qty: 1 },
-    { id: 2, title: 'Cloud Úložiště +10GB', price: 149, qty: 1 },
-  ]);
-
-  const showAlert = useCallback((type, text) => {
-    setAlert({ type, text });
-    setTimeout(() => setAlert(null), 4000);
-  }, []);
-
-  const authHeaders = useCallback(
-    () => ({
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      withCredentials: true,
-    }),
-    [token]
-  );
-
-  // Upload obrázku přes backend na Cloudinary
-  const uploadImageToCloudinary = async (file) => {
-    if (!file) return '';
-    const formData = new FormData();
-    formData.append('image', file);
-
-    // Žádný ruční Content-Type! Axios si ho pro FormData nastaví sám správně
-    const { data } = await axios.post(`${API_URL}/upload`, formData, {
-      withCredentials: true,
-    });
-
-    return data.url;
-  };
-
-  // Získání aktuálně přihlášeného uživatele
-  const getCurrentUser = useCallback(async () => {
-    if (!token) {
-      setUser(null);
-      return null;
-    }
+  const getCurrentUser = async () => {
     try {
-      const { data } = await axios.get(`${API_URL}/me`, authHeaders());
-      setUser(data.user);
-      return data.user;
+      const { data } = await api.get('/me');
+      setUser(data);
     } catch {
-      localStorage.removeItem('token');
-      setToken('');
       setUser(null);
-      return null;
-    }
-  }, [token, authHeaders]);
-
-  // Načtení všech registrovaných uživatelů
-  const fetchallusers = useCallback(async () => {
-    if (!token) return [];
-    try {
-      const { data } = await axios.get(`${API_URL}`, authHeaders());
-      setAllUsers(data.users || []);
-      return data.users || [];
-    } catch (error) {
-      showAlert('error', error.response?.data?.message || 'Nepodařilo se načíst uživatele.');
-      return [];
-    }
-  }, [token, authHeaders, showAlert]);
-
-  // Registrace
-  const register = async (formData) => {
-    setLoading(true);
-    try {
-      const { data } = await axios.post(`${API_URL}/register`, formData, {
-        withCredentials: true,
-      });
-      localStorage.setItem('token', data.token);
-      setToken(data.token);
-      setUser(data.user);
-      showAlert('success', 'Registrace byla úspěšná!');
-      return true;
-    } catch (error) {
-      showAlert('error', error.response?.data?.message || 'Chyba při registraci.');
-      return false;
     } finally {
       setLoading(false);
     }
-  };
-
-  // Přihlášení
-  const login = async (credentials) => {
-    setLoading(true);
-    try {
-      const { data } = await axios.post(`${API_URL}/login`, credentials, {
-        withCredentials: true,
-      });
-      localStorage.setItem('token', data.token);
-      setToken(data.token);
-      setUser(data.user);
-      showAlert('success', 'Vítej zpět!');
-      return true;
-    } catch (error) {
-      showAlert('error', error.response?.data?.message || 'Neplatné přihlašovací údaje.');
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Odhlášení
-  const logout = async () => {
-    try {
-      await axios.post(`${API_URL}/logout`, {}, { withCredentials: true });
-    } catch {
-      // Ignorujeme chybu sítě při odhlášení
-    }
-    localStorage.removeItem('token');
-    setToken('');
-    setUser(null);
-    setAllUsers([]);
-    showAlert('success', 'Byl jsi odhlášen.');
   };
 
   useEffect(() => {
     getCurrentUser();
-  }, [getCurrentUser]);
+  }, []);
+
+  const uploadImage = async (file) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    const { data } = await api.post('/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data.imageUrl;
+  };
+
+  const register = async (userData) => {
+    const { data } = await api.post('/register', userData);
+    setUser(data);
+    return data;
+  };
+
+  const login = async (credentials) => {
+    const { data } = await api.post('/login', credentials);
+    setUser(data);
+    return data;
+  };
+
+  const logout = async () => {
+    await api.post('/logout');
+    setUser(null);
+    setUsers([]);
+  };
+
+  const fetchAllUsers = async () => {
+    const { data } = await api.get('/');
+    setUsers(data);
+    return data;
+  };
 
   return (
     <AuthContext.Provider
       value={{
-        token,
         user,
-        allUsers,
+        users,
         loading,
-        alert,
-        showAlert,
-        getCurrentUser,
-        fetchallusers,
         register,
         login,
         logout,
-        uploadImageToCloudinary,
-        cartOpen,
-        setCartOpen,
-        cartItems,
-        setCartItems,
+        getCurrentUser,
+        fetchAllUsers,
+        uploadImage,
       }}
     >
       {children}

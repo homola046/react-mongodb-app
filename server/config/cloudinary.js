@@ -1,4 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary';
+import fs from 'fs';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -8,5 +9,18 @@ cloudinary.config({
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
+
+export const uploadImage = async (filePath) => {
+  try {
+    const result = await cloudinary.uploader.upload(filePath, {
+      folder: 'mern_users',
+    });
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    return result.secure_url;
+  } catch (error) {
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    throw new Error('Chyba při nahrávání na Cloudinary: ' + error.message);
+  }
+};
 
 export default cloudinary;

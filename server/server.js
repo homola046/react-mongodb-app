@@ -6,7 +6,6 @@ import connectDB from './db/connectDB.js';
 import userRoutes from './routes/userRoutes.js';
 
 dotenv.config();
-connectDB();
 
 const app = express();
 
@@ -53,6 +52,17 @@ app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '4.5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '4.5mb' }));
 app.use(cookieParser());
+
+// Ensure MongoDB is connected before handling any API request
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error('[DB Middleware Error]:', error.message);
+    res.status(500).json({ message: `Database connection failed: ${error.message}` });
+  }
+});
 
 app.use('/api/users', userRoutes);
 

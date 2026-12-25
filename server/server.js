@@ -16,6 +16,7 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 connectDB();
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Načte URL z Renderu nebo použije localhost pro vývoj
 const rawFrontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';

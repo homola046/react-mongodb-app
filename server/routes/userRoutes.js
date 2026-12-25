@@ -15,10 +15,12 @@ const sendTokenCookie = (res, userId) => {
     expiresIn: '7d',
   });
 
+  const isProd = process.env.NODE_ENV === 'production';
+
   res.cookie('jwt', token, {
     httpOnly: true,
-    secure: true,       // Povinné na HTTPS (Render)
-    sameSite: 'none',    // Povinné, pokud jsou frontend a backend na různých .onrender.com adresách
+    secure: isProd, // Na Railway (HTTPS) musí být true
+    sameSite: isProd ? 'none' : 'lax', // 'none' povolí přenos cookie mezi Vercel a Railway
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 };

@@ -9,11 +9,31 @@ import { upload } from '../middleware/multer.js';
 
 const router = express.Router();
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+// V server/routes/userRoutes.js nahraďte streamToCloudinary tímto kódem:
+const streamToCloudinary = (fileBuffer) => {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  });
+
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: 'mern_users',
+        resource_type: 'image',
+      },
+      (error, result) => {
+        if (error) {
+          console.error('[Cloudinary Error]:', error);
+          return reject(new Error(`Cloudinary: ${error.message}`));
+        }
+        resolve(result.secure_url);
+      }
+    );
+    uploadStream.end(fileBuffer);
+  });
+};
 
 // sendTokenCookie – configured for cross-origin cookie persistence on Vercel
 const sendTokenCookie = (res, userId) => {
@@ -32,42 +52,15 @@ const sendTokenCookie = (res, userId) => {
   });
 };
 
-// V server/routes/userRoutes.js nahraďte streamToCloudinary tímto kódem:
-const streamToCloudinary = (fileBuffer) => {
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-  });
-
-  return new Promise((resolve, reject) => {
-    const uploadStream = cloudinary.uploader.upload_stream(
-      {
-        folder: 'atelier_avatars',
-        resource_type: 'image',
-      },
-      (error, result) => {
-        if (error) {
-          console.error('[CLOUDINARY ERROR]:', error);
-          return reject(new Error(`Cloudinary: ${error.message}`));
-        }
-        resolve(result.secure_url);
-      }
-    );
-
-    uploadStream.end(fileBuffer);
-  });
-};
-
-// POST /api/users/upload – handles avatar upload from Register.jsx and Dashboard.jsx
+// POST /api/users/upload
 router.post('/upload', upload.single('image'), async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ message: 'Please select an image file to upload.' });
+      return res.status(400).json({ message: 'No image file provided.' });
     }
 
     const imageUrl = await streamToCloudinary(req.file.buffer);
-    // If the user is already signed in, update their profile image in MongoDB immediately
+
     const token = req.cookies.jwt;
     if (token) {
       try {
@@ -80,14 +73,12 @@ router.post('/upload', upload.single('image'), async (req, res) => {
         if (updatedUser) {
           return res.status(200).json({ imageUrl, user: updatedUser });
         }
-      } catch (_) {
-        // Proceed as unauthenticated upload during registration
-      }
+      } catch (_) {}
     }
 
     res.status(200).json({ imageUrl });
   } catch (error) {
-    res.status(500).json({ message: error.message || 'Cloudinary upload error.' });
+    res.status(500).json({ message: error.message || 'Cloudinary upload failed.' });
   }
 });
 
@@ -97,21 +88,20 @@ router.post('/register', upload.single('image'), async (req, res) => {
     const { name, surname, email, age, password, confirmPassword, image } = req.body;
 
     if (!name || !surname || !email || !age || !password || !confirmPassword) {
-      return res.status(400).json({ message: 'Please complete all required fields.' });
+      return res.status(400).json({ message: 'Please fill in all required fields.' });
     }
-
     if (password !== confirmPassword) {
       return res.status(400).json({ message: 'Passwords do not match.' });
     }
 
     const userExists = await User.findOne({ email });
     if (userExists) {
-      return res.status(400).json({ message: 'An account with this email already exists.' });
+      return res.status(400).json({ message: 'Email is already registered.' });
     }
 
     let finalImageUrl = image;
     if (req.file) {
-      finalImageUrl = await streamToCloudinary(req.file.path);
+      finalImageUrl = await streamToCloudinary(req.file.buffer);
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -138,7 +128,7 @@ router.post('/register', upload.single('image'), async (req, res) => {
       password: user.password,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message || 'Server error during registration.' });
+    res.status(500).json({ message: error.message || 'Registration failed.' });
   }
 });
 

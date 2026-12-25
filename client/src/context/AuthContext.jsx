@@ -1,7 +1,9 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 
 const AuthContext = createContext();
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/users';
+
+// Automatically uses VITE_API_URL in production (Vercel) or localhost in development
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/users').replace(/\/$/, '');
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -37,6 +39,7 @@ export const AuthProvider = ({ children }) => {
   const fetchallusers = async () => {
     try {
       clearMessages();
+      setLoading(true);
       const res = await fetch(`${API_URL}/`, {
         method: 'GET',
         credentials: 'include',
@@ -56,21 +59,25 @@ export const AuthProvider = ({ children }) => {
     try {
       clearMessages();
       setLoading(true);
+
       const formData = new FormData();
       formData.append('image', file);
 
       const res = await fetch(`${API_URL}/upload`, {
         method: 'POST',
         credentials: 'include',
+        // Do NOT set Content-Type header manually; browser adds multipart boundary automatically
         body: formData,
       });
+
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Avatar upload failed.');
+      if (!res.ok) throw new Error(data.message || 'Image upload to Cloudinary failed.');
 
       if (data.user) {
         setUser(data.user);
         await fetchallusers();
       }
+
       setAlert('Portrait uploaded to Cloudinary successfully.');
       return data.imageUrl;
     } catch (err) {
@@ -94,6 +101,7 @@ export const AuthProvider = ({ children }) => {
         headers: isFormData ? undefined : { 'Content-Type': 'application/json' },
         body: isFormData ? payload : JSON.stringify(payload),
       });
+
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Registration failed.');
 
@@ -113,14 +121,16 @@ export const AuthProvider = ({ children }) => {
     try {
       clearMessages();
       setLoading(true);
+
       const res = await fetch(`${API_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
+
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Sign-in failed.');
+      if (!res.ok) throw new Error(data.message || 'Invalid email or password.');
 
       setUser(data);
       setAlert('Welcome back. Your session is now active.');
@@ -137,15 +147,18 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       clearMessages();
+      setLoading(true);
+
       const res = await fetch(`${API_URL}/logout`, {
         method: 'POST',
         credentials: 'include',
       });
+
       if (!res.ok) throw new Error('Sign-out failed.');
 
       setUser(null);
       setUsers([]);
-      setAlert('You have been signed out.');
+      setAlert('You have been signed out gracefully.');
     } catch (err) {
       setError(err.message);
     } finally {

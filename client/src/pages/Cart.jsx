@@ -1,127 +1,46 @@
-import { FaTimes, FaTrash } from 'react-icons/fa';
-import { useAuth } from '../context/AuthContext';
+import { useState } from 'react';
+import { elegantStyles } from '../styles/elegantTheme';
 
 export default function Cart() {
-  const { cartOpen, setCartOpen, cartItems, setCartItems } = useAuth();
+  const [items, setItems] = useState([
+    { id: 1, name: 'Annual Atelier Private Membership', price: 240 },
+    { id: 2, name: 'Archival Print Monograph Edition', price: 95 },
+  ]);
 
-  if (!cartOpen) return null;
-
-  const removeItem = (id) => {
-    setCartItems((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  const totalPrice = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const total = items.reduce((sum, item) => sum + item.price, 0);
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
-        display: 'flex',
-        justifyContent: 'flex-end',
-        zIndex: 1000,
-      }}
-    >
-      <div
-        style={{
-          width: '340px',
-          maxWidth: '90vw',
-          backgroundColor: '#ffffff',
-          height: '100%',
-          padding: '24px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          boxShadow: '-4px 0 20px rgba(0,0,0,0.15)',
-        }}
-      >
-        <div>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              borderBottom: '1px solid #e2e8f0',
-              paddingBottom: '12px',
-              marginBottom: '16px',
-            }}
-          >
-            <h3 style={{ margin: 0, color: '#0f172a' }}>Košík</h3>
-            <button
-              onClick={() => setCartOpen(false)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.1rem' }}
+    <div style={elegantStyles.card}>
+      <h2 style={{ ...elegantStyles.serifHeading, marginTop: 0, fontSize: '24px' }}>Curated Shopping Bag</h2>
+      {items.length === 0 ? (
+        <p style={{ color: '#78716c', fontSize: '14px' }}>Your shopping bag is currently empty.</p>
+      ) : (
+        <>
+          {items.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '16px 0',
+                borderBottom: '1px solid #f5f5f4',
+              }}
             >
-              <FaTimes />
-            </button>
-          </div>
-
-          {cartItems.length === 0 ? (
-            <p style={{ color: '#64748b' }}>Košík je prázdný.</p>
-          ) : (
-            cartItems.map((item) => (
-              <div
-                key={item.id}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '10px 0',
-                  borderBottom: '1px solid #f1f5f9',
-                }}
-              >
-                <div>
-                  <div style={{ fontWeight: '600', color: '#1e293b' }}>{item.title}</div>
-                  <div style={{ fontSize: '0.85rem', color: '#64748b' }}>
-                    {item.qty} × {item.price} Kč
-                  </div>
-                </div>
-                <button
-                  onClick={() => removeItem(item.id)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#ef4444',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <FaTrash />
-                </button>
+              <div>
+                <div style={{ fontSize: '15px', fontWeight: '500' }}>{item.name}</div>
+                <div style={{ fontSize: '13px', color: '#b45309', marginTop: '4px' }}>${item.price} USD</div>
               </div>
-            ))
-          )}
-        </div>
-
-        <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '16px' }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontWeight: '700',
-              fontSize: '1.1rem',
-              marginBottom: '12px',
-            }}
-          >
-            <span>Celkem:</span>
-            <span>{totalPrice} Kč</span>
+              <button onClick={() => setItems(items.filter((i) => i.id !== item.id))} style={elegantStyles.btnSubtleDanger}>
+                Remove
+              </button>
+            </div>
+          ))}
+          <div style={{ marginTop: '22px', textAlign: 'right', fontSize: '18px', ...elegantStyles.serifHeading }}>
+            Total: <span style={{ color: '#b45309' }}>${total} USD</span>
           </div>
-          <button
-            onClick={() => setCartOpen(false)}
-            style={{
-              width: '100%',
-              padding: '10px',
-              backgroundColor: '#0284c7',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '8px',
-              fontWeight: '600',
-              cursor: 'pointer',
-            }}
-          >
-            Pokračovat
-          </button>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }

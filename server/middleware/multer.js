@@ -1,22 +1,17 @@
 import multer from 'multer';
-import os from 'os';
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, os.tmpdir()); // Bezpečná dočasná složka v cloudu
-  },
-  filename: (req, file, cb) => {
-    cb(null, `${Date.now()}-${file.originalname}`);
-  },
-});
+const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
   if (file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
-    cb(new Error('Povoleny jsou pouze obrázky'), false);
+    cb(new Error('Only image files (JPG, PNG, WEBP) are accepted.'), false);
   }
 };
 
-const upload = multer({ storage, fileFilter });
-export default upload;
+export const upload = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
+});

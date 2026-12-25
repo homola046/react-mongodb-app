@@ -6,8 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "cd client && npm run build",
-    "server": "cd server && npm run start",
-    "client": "cd client && npm run dev",
+    "server": "npm run start --prefix server",
+    "client": "npm run dev --prefix client",
     "dev": "concurrently \"npm run server\" \"npm run client\""
   },
   "keywords": [],
@@ -15,7 +15,6 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "concurrently": "^10.1.0",
-    "nodemon": "^3.1.14"
+    "concurrently": "^10.1.0"
   }
 }

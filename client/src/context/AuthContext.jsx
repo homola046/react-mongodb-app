@@ -1,98 +1,161 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import { createContext, useState, useEffect, useContext } from 'react';
 
 const AuthContext = createContext();
-
-// Konfigurace Axios instance pro komunikaci s backendem a přenos cookies
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api/users',
-  withCredentials: true, // Nutné pro odesílání a ukládání HTTP-only cookies
-  headers: {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-  },
-});
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/users';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [alert, setAlert] = useState(null);
+  const [error, setError] = useState(null);
 
-  // Získání aktuálně přihlášeného uživatele podle JWT cookie
-  const getCurrentUser = async () => {
+  const clearMessages = () => {
+    setAlert(null);
+    setError(null);
+  };
+
+  // getcurrentuser
+  const getcurrentuser = async () => {
     try {
-      const { data } = await api.get('/me');
+      setLoading(true);
+      const res = await fetch(`${API_URL}/me`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Not authenticated.');
       setUser(data);
-    } catch {
+    } catch (err) {
       setUser(null);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    getCurrentUser();
-  }, []);
-
-  // Nahrání obrázku přes Multer na Cloudinary
-  const uploadImage = async (file) => {
-    const formData = new FormData();
-    formData.append('image', file);
-
-    const { data } = await api.post('/upload', formData, {
-      headers: {
-        // Přepíše výchozí application/json na multipart/form-data pro přenos souboru
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-    return data.imageUrl;
+  // fetchallusers
+  const fetchallusers = async () => {
+    try {
+      clearMessages();
+      const res = await fetch(`${API_URL}/`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Unable to load member directory.');
+      setUsers(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleImageUpload = async (file) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET);
+  // uploadAvatar – uploads file to Cloudinary via /api/users/upload
+  const uploadAvatar = async (file) => {
+    try {
+      clearMessages();
+      setLoading(true);
+      const formData = new FormData();
+      formData.append('image', file);
 
-    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-    const response = await fetch(
-      `https://cloudinary.com{cloudName}/image/upload`,
-      {
+      const res = await fetch(`${API_URL}/upload`, {
         method: 'POST',
+        credentials: 'include',
         body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Avatar upload failed.');
+
+      if (data.user) {
+        setUser(data.user);
+        await fetchallusers();
       }
-    );
-
-    const data = await response.json();
-    return data.secure_url;
+      setAlert('Portrait uploaded to Cloudinary successfully.');
+      return data.imageUrl;
+    } catch (err) {
+      setError(err.message);
+      return null;
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Registrace nového uživatele
-  const register = async (userData) => {
-    const { data } = await api.post('/register', userData);
-    setUser(data);
-    return data;
+  // register
+  const register = async (payload) => {
+    try {
+      clearMessages();
+      setLoading(true);
+
+      const isFormData = payload instanceof FormData;
+      const res = await fetch(`${API_URL}/register`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: isFormData ? undefined : { 'Content-Type': 'application/json' },
+        body: isFormData ? payload : JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Registration failed.');
+
+      setUser(data);
+      setAlert('Welcome. Your membership profile has been created.');
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Přihlášení uživatele
-  const login = async (credentials) => {
-    const { data } = await api.post('/login', credentials);
-    setUser(data);
-    return data;
+  // login
+  const login = async (email, password) => {
+    try {
+      clearMessages();
+      setLoading(true);
+      const res = await fetch(`${API_URL}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Sign-in failed.');
+
+      setUser(data);
+      setAlert('Welcome back. Your session is now active.');
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Odhlášení uživatele a smazání JWT cookie
+  // logout
   const logout = async () => {
-    await api.post('/logout');
-    setUser(null);
-    setUsers([]);
+    try {
+      clearMessages();
+      const res = await fetch(`${API_URL}/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (!res.ok) throw new Error('Sign-out failed.');
+
+      setUser(null);
+      setUsers([]);
+      setAlert('You have been signed out.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Načtení seznamu všech registrovaných uživatelů
-  const fetchAllUsers = async () => {
-    const { data } = await api.get('/');
-    setUsers(data);
-    return data;
-  };
+  useEffect(() => {
+    getcurrentuser();
+  }, []);
 
   return (
     <AuthContext.Provider
@@ -100,13 +163,15 @@ export const AuthProvider = ({ children }) => {
         user,
         users,
         loading,
+        alert,
+        error,
+        clearMessages,
+        getcurrentuser,
+        fetchallusers,
         register,
         login,
         logout,
-        getCurrentUser,
-        fetchAllUsers,
-        uploadImage,
-        handleImageUpload
+        uploadAvatar,
       }}
     >
       {children}

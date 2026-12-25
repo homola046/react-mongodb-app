@@ -7,44 +7,72 @@ import { fileURLToPath } from 'url';
 import connectDB from './db/connectDB.js';
 import userRoutes from './routes/userRoutes.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Načtení .env přímo ze složky server/
-dotenv.config({ path: path.join(__dirname, '.env') });
-
+dotenv.config();
 connectDB();
 
 const app = express();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Mandatory on Vercel so Express trusts reverse proxy HTTPS headers for Secure cookies
 app.set('trust proxy', 1);
 
-// Načte URL z Renderu nebo použije localhost pro vývoj
-const rawFrontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+// DETAILED CORS CONFIGURATION FOR VERCEL (REGISTER, LOGIN, CLOUDINARY UPLOAD)
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  process.env.CLIENT_URL,
+  process.env.VERCEL_CLIENT_URL,
+].filter(Boolean);
 
-// Zajistí, že adresa začíná na https:// a NEMÁ lomítko na konci
-const allowedOrigin = rawFrontendUrl.startsWith('http')
-  ? rawFrontendUrl.replace(/\/$/, '')
-  : `https://${rawFrontendUrl.replace(/\/$/, '')}`;
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow server-to-server requests or tools without an Origin header
+    if (!origin) return callback(null, true);
 
+    // Allow production and preview deployment URLs on Vercel (*.vercel.app)
+    const isVercelDeployment = /^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/.test(origin);
 
-app.use(cors({
-  origin: allowedOrigin,
-  credentials: true // Nutné, pokud používáte cookies nebo autorizační hlavičky pro /me
-}));
+    if (allowedOrigins.includes(origin) || isVercelDeployment) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS policy blocked request from unverified origin: ${origin}`));
+    }
+  },
+  credentials: true, // Essential for transmitting HttpOnly JWT cookies on Vercel
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: [
+    'Content-Type', // Supports application/json and multipart/form-data (Cloudinary upload)
+    'Authorization',
+    'X-Requested-With',
+    'Accept',
+    'Origin',
+    'Cache-Control',
+  ],
+  exposedHeaders: ['Set-Cookie'],
+  maxAge: 86400, // Cache preflight OPTIONS response for 24 hours
+  optionsSuccessStatus: 204,
+};
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(cors(corsOptions));
+// Explicitly handle preflight OPTIONS requests across all routes
+app.options('*', cors(corsOptions));
+
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
+// Static access to local uploads folder during development
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// API Routes
 app.use('/api/users', userRoutes);
 
-app.use((err, req, res, next) => {
-  if (err.message && err.message.startsWith('CORS policy')) {
-    return res.status(403).json({ message: err.message });
-  }
-  console.error(err.stack);
-  res.status(500).json({ message: err.message || 'Interní chyba serveru' });
-});
-
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server běží na portu ${PORT}`));
+if (process.env.VERCEL !== '1') {
+  app.listen(PORT, () => {
+    console.log(`[SERVER] Atelier API running at http://localhost:${PORT}`);
+  });
+}
+
+export default app;

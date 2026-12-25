@@ -1,56 +1,74 @@
-import { useEffect, useState, useRef } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, useLocation } from 'react-router-dom';
+import { FaCompass, FaUserCircle, FaShoppingBag } from 'react-icons/fa';
+import { useAuth } from '../context/AuthContext';
+import { elegantStyles } from '../styles/elegantTheme';
 
-import logo from '../assets/images/logo-icon.png';
+export default function Sidebar() {
+  const { user } = useAuth();
+  const location = useLocation();
 
-import { IoIosClose } from "react-icons/io";
+  if (!user) return null;
 
-import './Sidebar.css'
+  const navLinks = [
+    { path: '/', label: 'Overview', icon: <FaCompass /> },
+    { path: '/dashboard', label: 'Member Directory', icon: <FaUserCircle /> },
+    { path: '/cart', label: 'Curated Bag', icon: <FaShoppingBag /> },
+  ];
 
-export default function Sidebar({ sidebarOpen, setSidebarOpen, onClose }) {
-    const menuRef = useRef(null);
-    
-    // Close dropdown when clicking outside or pressing Escape
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
-                setSidebarOpen(false);
-            }
-        };
+  return (
+    <aside
+      style={{
+        width: '250px',
+        backgroundColor: '#ffffff',
+        borderRight: '1px solid #e7e5e4',
+        padding: '28px 16px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+      }}
+    >
+      <div
+        style={{
+          padding: '14px',
+          backgroundColor: '#faf9f6',
+          border: '1px solid #e7e5e4',
+          borderRadius: '8px',
+          marginBottom: '16px',
+        }}
+      >
+        <div style={{ fontSize: '10px', color: '#b45309', letterSpacing: '1.4px', textTransform: 'uppercase' }}>
+          Authenticated Member
+        </div>
+        <div style={{ ...elegantStyles.serifHeading, fontSize: '16px', marginTop: '4px' }}>
+          {user.name} {user.surname}
+        </div>
+      </div>
 
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                setSidebarOpen(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-        document.addEventListener('keydown', handleKeyDown);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, []);
-
-    return (
-      <>
-        <div
-          ref={menuRef}
-          className={`sidebar ${sidebarOpen ? "open" : ""}`}
-        >
-            <div>
-              <div className="sidebar-header">
-                <img src={logo} alt='Sidebar logo' />
-                <h2>Menu</h2>
-              </div>
-              <ul className="sidebar-list">
-                  <li><NavLink to='/' className='sidebar-link' onClick={onClose}>Home</NavLink></li>
-                  <li><NavLink to='/shop' className='sidebar-link' onClick={onClose}>E-shop</NavLink></li>
-                  <li><NavLink to='/fotogallery' className='sidebar-link' onClick={onClose}>Fotogallery</NavLink></li>
-                  <li><NavLink to='/contact' className='sidebar-link' onClick={onClose}>Contact</NavLink></li>
-              </ul>
-            </div>
-        </div>   
-      </>
-    );
+      {navLinks.map((item) => {
+        const active = location.pathname === item.path;
+        return (
+          <Link
+            key={item.path}
+            to={item.path}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '11px 14px',
+              borderRadius: '6px',
+              textDecoration: 'none',
+              fontSize: '13px',
+              letterSpacing: '0.6px',
+              backgroundColor: active ? '#faf9f6' : 'transparent',
+              color: active ? '#18181b' : '#78716c',
+              fontWeight: active ? '600' : '400',
+              borderLeft: active ? '3px solid #b45309' : '3px solid transparent',
+            }}
+          >
+            {item.icon} {item.label}
+          </Link>
+        );
+      })}
+    </aside>
+  );
 }

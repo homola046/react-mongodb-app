@@ -1,6 +1,6 @@
 import multer from 'multer';
 
-const storage = multer.memoryStorage();
+const storage = ;
 
 const fileFilter = (_req, file, cb) => {
   if (file.mimetype.startsWith('image/')) {
@@ -11,7 +11,6 @@ const fileFilter = (_req, file, cb) => {
 };
 
 export const upload = multer({
-  storage,
-  fileFilter,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }
 });

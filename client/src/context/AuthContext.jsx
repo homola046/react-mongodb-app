@@ -3,9 +3,14 @@ import axios from 'axios';
 
 const AuthContext = createContext();
 
+// Konfigurace Axios instance pro komunikaci s backendem a přenos cookies
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api/users',
-  withCredentials: true,
+  withCredentials: true, // Nutné pro odesílání a ukládání HTTP-only cookies
+  headers: {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  },
 });
 
 export const AuthProvider = ({ children }) => {
@@ -13,6 +18,7 @@ export const AuthProvider = ({ children }) => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Získání aktuálně přihlášeného uživatele podle JWT cookie
   const getCurrentUser = async () => {
     try {
       const { data } = await api.get('/me');
@@ -28,33 +34,42 @@ export const AuthProvider = ({ children }) => {
     getCurrentUser();
   }, []);
 
+  // Nahrání obrázku přes Multer na Cloudinary
   const uploadImage = async (file) => {
     const formData = new FormData();
     formData.append('image', file);
+
     const { data } = await api.post('/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers: {
+        // Přepíše výchozí application/json na multipart/form-data pro přenos souboru
+        'Content-Type': 'multipart/form-data',
+      },
     });
     return data.imageUrl;
   };
 
+  // Registrace nového uživatele
   const register = async (userData) => {
     const { data } = await api.post('/register', userData);
     setUser(data);
     return data;
   };
 
+  // Přihlášení uživatele
   const login = async (credentials) => {
     const { data } = await api.post('/login', credentials);
     setUser(data);
     return data;
   };
 
+  // Odhlášení uživatele a smazání JWT cookie
   const logout = async () => {
     await api.post('/logout');
     setUser(null);
     setUsers([]);
   };
 
+  // Načtení seznamu všech registrovaných uživatelů
   const fetchAllUsers = async () => {
     const { data } = await api.get('/');
     setUsers(data);

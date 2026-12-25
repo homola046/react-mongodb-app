@@ -48,6 +48,24 @@ export const AuthProvider = ({ children }) => {
     return data.imageUrl;
   };
 
+  const handleImageUpload = async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET);
+
+    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+    const response = await fetch(
+      `https://cloudinary.com{cloudName}/image/upload`,
+      {
+        method: 'POST',
+        body: formData,
+      }
+    );
+
+    const data = await response.json();
+    return data.secure_url;
+  };
+
   // Registrace nového uživatele
   const register = async (userData) => {
     const { data } = await api.post('/register', userData);
@@ -88,6 +106,7 @@ export const AuthProvider = ({ children }) => {
         getCurrentUser,
         fetchAllUsers,
         uploadImage,
+        handleImageUpload
       }}
     >
       {children}

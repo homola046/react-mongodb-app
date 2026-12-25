@@ -14,8 +14,8 @@ const PORT = process.env.PORT || 5000;
 app.use(
   cors({
     origin: [
-      'http://localhost:5173',
-      'https://client-z1qm.onrender.com' // bez lomítka na konci!
+      process.env.CLIENT_URL,
+      process.env.BACKEND_URL
     ],
     credentials: true,
   })

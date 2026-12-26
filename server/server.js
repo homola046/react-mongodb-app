@@ -9,45 +9,15 @@ dotenv.config();
 
 const app = express();
 
-// Essential for Vercel's reverse proxy so Secure + SameSite=None cookies work
-app.set('trust proxy', 1);
-
-const allowedOrigins = [
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  process.env.CLIENT_URL,
-  process.env.SERVER_URL,
-].filter(Boolean);
-
-const corsOptions = {
-  origin: (origin, callback) => {
-    // Allow tools with no origin (Postman, curl)
-    if (!origin) return callback(null, true);
-
-    // Allow your exact Vercel production URL + any Vercel preview branch URLs
-    const isVercelPreview = /^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/.test(origin);
-
-    if (allowedOrigins.includes(origin) || isVercelPreview) {
-      callback(null, true);
-    } else {
-      callback(new Error(`CORS blocked origin: ${origin}`));
-    }
-  },
-  credentials: true, // Required for cookies (JWT) across Vercel domains
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: [
-    'Content-Type',
-    'Authorization',
-    'X-Requested-With',
-    'Accept',
-    'Origin',
+app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'https://vercel.app' // <-- Nahraďte přesnou URL vašeho frontendu (BEZ lomítka na konci!)
   ],
-  exposedHeaders: ['Set-Cookie'],
-  optionsSuccessStatus: 204,
-};
-
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  credentials: true // Použijte pouze pokud posíláte cookies nebo Authorization hlavičku
+}));
+app.options('*', cors());
 
 app.use(express.json({ limit: '4.5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '4.5mb' }));
